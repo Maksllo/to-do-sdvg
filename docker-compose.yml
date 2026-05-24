@@ -1,0 +1,43 @@
+services:
+  # Сервис приложения
+  app:
+    build: .                    # Собирать образ из Dockerfile в текущей папке
+    container_name: to-do-sdvg    # Имя контейнера (удобно для логов: docker logs habit-app)
+    
+    # Проброс портов: "хост:контейнер"
+    # Теперь на твоем компьютере порт 8000 → внутри контейнера порт 8000
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    
+    # Переменные окружения: читаем из .env файла
+    env_file:
+      - .env
+    
+    # Монтируем том (volume): папка на хосте ↔ папка в контейнере
+    # Зачем: чтобы база данных (файл SQLite) сохранилась после перезапуска контейнера
+    volumes:
+      - ./data:/app/data        # Локальная папка ./data будет видна в контейнере как /app/data
+      - ./app:/app/app          # Монтируем код для hot-reload (изменения в коде → авто-перезагрузка)
+    
+    # Зависимости: этот сервис не нужен для старта, но будет полезен позже
+    # depends_on:
+    #   - db
+    
+    # Перезапускать контейнер, если он упал (кроме случая, когда его остановили вручную)
+    restart: unless-stopped
+
+  # Сервис базы данных (закомментирован — включим, когда перейдём на PostgreSQL)
+  # db:
+  #   image: postgres:15-alpine
+  #   environment:
+  #     POSTGRES_DB: habit
+  #     POSTGRES_USER: ${DB_USER:-habituser}
+  #     POSTGRES_PASSWORD: ${DB_PASS:-habitpass}
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+# Тома (volumes) — именованные хранилища данных
+volumes:
+  pgdata:  # Для PostgreSQL (пока не используется)
